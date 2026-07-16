@@ -748,6 +748,10 @@
     padding-inline: calc(var(--spacing) * 10);
   }
 
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }

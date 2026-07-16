@@ -33,7 +33,7 @@ function updateStats() {
 }
 function renderKanjiProgress(kanji, kanjiId) {
 	const p = getKanjiProgress(grade.slug, kanjiId);
-	kanjiProgressEl.textContent = `${kanji} — Cleared: ${p.cleared} · Missed: ${p.missed}`;
+	kanjiProgressEl.textContent = `Cleared: ${p.cleared} · Missed: ${p.missed}`;
 }
 function newQuestion() {
 	answered = false;
