@@ -1,0 +1,166 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Logo from "../../components/Logo.astro";
+import { withBase } from "../../lib/paths";
+import { MAX_CUSTOM_KANJI } from "../../lib/customKanji";
+---
+
+<Layout title="Custom Practice — Kanji Friend" grade="custom">
+  <main class="mx-auto flex min-h-screen max-w-4xl flex-col gap-10 px-4 py-12">
+    <div class="flex items-center justify-between">
+      <Logo size="sm" href={withBase("/")} />
+      <h1 class="text-2xl font-bold text-stone-800">Custom Practice</h1>
+      <span class="w-9"></span>
+    </div>
+
+    <section class="flex flex-col gap-4 rounded-2xl bg-white/70 p-6 shadow-sm ring-1 ring-stone-200">
+      <div>
+        <h2 class="text-xl font-semibold text-stone-800">Pick your kanji</h2>
+        <p class="mt-1 text-sm text-stone-500">
+          Type or paste up to {MAX_CUSTOM_KANJI} kanji you want to focus on. Anything else you type (spaces, commas,
+          kana) is ignored.
+        </p>
+      </div>
+
+      <textarea
+        id="kanji-input"
+        rows="2"
+        placeholder="e.g. 水火木金土"
+        class="w-full rounded-xl border-0 bg-white p-4 text-2xl leading-relaxed ring-1 ring-stone-200 focus:outline-2 focus:outline-rose-400"
+      ></textarea>
+
+      <div class="flex items-center gap-3">
+        <button
+          id="save-btn"
+          class="press-pop rounded-xl bg-rose-500 px-5 py-3 font-semibold text-white hover:bg-rose-600"
+        >
+          Save List
+        </button>
+        <p id="input-feedback" class="text-sm font-medium"></p>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase tracking-wide text-stone-400">Saved kanji</p>
+        <div id="saved-chips" class="mt-2 flex flex-wrap gap-2 text-sm text-stone-500"></div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4 rounded-2xl bg-white/70 p-6 shadow-sm ring-1 ring-stone-200">
+      <h2 class="text-xl font-semibold text-stone-800">Practice your list</h2>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <a href={withBase("/custom/flashcards")} class="option-link press-pop bg-sky-500 hover:bg-sky-600">
+          🃏 Flash Cards
+          <span class="block text-sm font-normal opacity-90">Flip cards: kanji &harr; reading</span>
+        </a>
+        <a href={withBase("/custom/reading-select")} class="option-link press-pop bg-emerald-500 hover:bg-emerald-600">
+          📖 Reading Select
+          <span class="block text-sm font-normal opacity-90">Pick the correct reading in a sentence</span>
+        </a>
+        <a href={withBase("/custom/kanji-select")} class="option-link press-pop bg-amber-500 hover:bg-amber-600">
+          🧩 Kanji Select
+          <span class="block text-sm font-normal opacity-90">Pick the correct kanji for the blank</span>
+        </a>
+        <a href={withBase("/custom/writing")} class="option-link press-pop bg-rose-500 hover:bg-rose-600">
+          ✏️ Writing
+          <span class="block text-sm font-normal opacity-90">Draw the kanji with your finger or mouse</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white/70 p-6 shadow-sm ring-1 ring-stone-200">
+      <h2 class="mb-4 text-xl font-semibold text-stone-800">🏆 Best Streaks</h2>
+      <dl id="stats-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-xl bg-stone-50 p-4 text-center ring-1 ring-stone-200">
+          <dt class="text-sm text-stone-500">Reading Select</dt>
+          <dd data-stat="reading" class="mt-1 text-3xl font-bold text-emerald-600">0</dd>
+        </div>
+        <div class="rounded-xl bg-stone-50 p-4 text-center ring-1 ring-stone-200">
+          <dt class="text-sm text-stone-500">Kanji Select</dt>
+          <dd data-stat="kanjiSelect" class="mt-1 text-3xl font-bold text-amber-600">0</dd>
+        </div>
+        <div class="rounded-xl bg-stone-50 p-4 text-center ring-1 ring-stone-200">
+          <dt class="text-sm text-stone-500">Writing</dt>
+          <dd data-stat="writing" class="mt-1 text-3xl font-bold text-rose-600">0</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .option-link {
+    display: block;
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: white;
+    transition: transform 0.15s ease;
+  }
+  .option-link:hover {
+    transform: translateY(-2px);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    background: white;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    font-size: 1.25rem;
+  }
+</style>
+
+<script>
+  import { getCustomKanjiChars, setCustomKanjiChars, parseCustomKanji, MAX_CUSTOM_KANJI } from "../../lib/customKanji";
+  import { getBestStreaks } from "../../lib/stats";
+
+  const textarea = document.getElementById("kanji-input") as HTMLTextAreaElement;
+  const feedbackEl = document.getElementById("input-feedback")!;
+  const chipsEl = document.getElementById("saved-chips")!;
+  const saveBtn = document.getElementById("save-btn")!;
+
+  function renderChips(chars: string[]) {
+    chipsEl.innerHTML = "";
+    if (!chars.length) {
+      chipsEl.textContent = "No custom kanji saved yet.";
+      return;
+    }
+    for (const char of chars) {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = char;
+      chipsEl.appendChild(chip);
+    }
+  }
+
+  const saved = getCustomKanjiChars();
+  textarea.value = saved.join("");
+  renderChips(saved);
+
+  saveBtn.addEventListener("click", () => {
+    const { found, unknown } = parseCustomKanji(textarea.value);
+    const chars = found.map((entry) => entry.kanji);
+    setCustomKanjiChars(chars);
+    textarea.value = chars.join("");
+    renderChips(chars);
+
+    if (!chars.length) {
+      feedbackEl.textContent = "Enter at least one kanji to save a list.";
+      feedbackEl.className = "text-sm font-medium text-rose-500";
+    } else if (unknown.length) {
+      feedbackEl.textContent = `Saved ${chars.length}/${MAX_CUSTOM_KANJI}. Not recognized: ${unknown.join(" ")}`;
+      feedbackEl.className = "text-sm font-medium text-amber-600";
+    } else {
+      feedbackEl.textContent = `Saved ${chars.length}/${MAX_CUSTOM_KANJI} kanji.`;
+      feedbackEl.className = "text-sm font-medium text-emerald-600";
+    }
+  });
+
+  const streaks = getBestStreaks("custom");
+  document.querySelectorAll<HTMLElement>("[data-stat]").forEach((el) => {
+    const key = el.dataset.stat as keyof typeof streaks;
+    el.textContent = String(streaks[key] ?? 0);
+  });
+</script>

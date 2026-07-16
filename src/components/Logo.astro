@@ -1,0 +1,53 @@
+---
+interface Props {
+  /** "lg" for the homepage hero, "sm" for the compact header used on every other page. */
+  size?: "lg" | "sm";
+  href?: string;
+  class?: string;
+}
+
+const { size = "lg", href, class: className = "" } = Astro.props;
+const isLg = size === "lg";
+
+const badgeSize = isLg ? "h-16 w-16 text-3xl" : "h-9 w-9 text-lg";
+const textSize = isLg ? "text-5xl sm:text-6xl" : "text-xl";
+const wrapperTag = href ? "a" : "div";
+const Wrapper = wrapperTag;
+---
+
+<Wrapper href={href} class={`logo-wrap inline-flex items-center gap-3 no-underline ${className}`}>
+  <span
+    class={`logo-badge flex ${badgeSize} shrink-0 items-center justify-center rounded-full bg-linear-to-br from-rose-400 to-orange-400 font-bold text-white shadow-md shadow-rose-200`}
+    style="font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;"
+    aria-hidden="true"
+  >
+    友
+  </span>
+  <span class={`font-extrabold tracking-tight ${textSize}`}>
+    <span class="text-rose-500">Kanji</span> <span class="logo-wiggle inline-block text-orange-500">Friend</span>
+  </span>
+</Wrapper>
+
+<style>
+  .logo-wrap {
+    color: inherit;
+  }
+  .logo-wiggle {
+    transform: rotate(-3deg);
+  }
+  .logo-wrap:hover .logo-badge {
+    animation: logo-bounce 0.5s ease;
+  }
+  @keyframes logo-bounce {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    30% {
+      transform: translateY(-6px) rotate(-8deg);
+    }
+    60% {
+      transform: translateY(0) rotate(6deg);
+    }
+  }
+</style>

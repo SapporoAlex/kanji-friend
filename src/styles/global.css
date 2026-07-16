@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+body {
+  /* "Baloo 2" only covers Latin glyphs — kanji/kana fall through to the
+     system CJK fonts automatically, so this is safe to apply site-wide. */
+  font-family:
+    "Baloo 2",
+    ui-sans-serif,
+    system-ui,
+    "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP",
+    sans-serif;
+}
+
+/* Tactile press feedback for buttons/links — makes taps feel responsive for kids. */
+.press-pop {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+.press-pop:active {
+  transform: scale(0.94);
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pop-in {
+  animation: pop-in 0.35s ease;
+}
+
+@keyframes celebrate-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+}
+.celebrate {
+  animation: celebrate-pulse 0.5s ease;
+}

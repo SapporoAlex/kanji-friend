@@ -1,0 +1,172 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { withBase } from "../../lib/paths";
+---
+
+<Layout title="Reading Select — Custom Practice">
+  <main class="mx-auto flex min-h-screen max-w-xl flex-col items-center gap-6 px-4 py-12">
+    <div class="flex w-full items-center justify-between">
+      <a href={withBase("/custom")} class="text-sm font-medium text-stone-500 hover:text-rose-500">
+        &larr; Custom Practice
+      </a>
+      <h1 class="text-2xl font-bold text-stone-800">Reading Select</h1>
+      <span class="w-16"></span>
+    </div>
+
+    <div id="empty-state" class="hidden flex-col items-center gap-4 text-center">
+      <p class="text-stone-600">You haven't saved any custom kanji yet.</p>
+      <a href={withBase("/custom")} class="press-pop rounded-xl bg-rose-500 px-5 py-3 font-semibold text-white hover:bg-rose-600">
+        Pick your kanji
+      </a>
+    </div>
+
+    <div id="game" class="hidden w-full flex-col items-center gap-6">
+      <div class="flex w-full items-center justify-center gap-8 rounded-xl bg-white/70 px-6 py-3 ring-1 ring-stone-200">
+        <div class="text-center">
+          <p class="text-xs uppercase tracking-wide text-stone-400">Streak</p>
+          <p id="streak" class="text-2xl font-bold text-emerald-600">0</p>
+        </div>
+        <div class="text-center">
+          <p class="text-xs uppercase tracking-wide text-stone-400">Best</p>
+          <p id="best" class="text-2xl font-bold text-stone-600">0</p>
+        </div>
+      </div>
+
+      <p class="text-center text-sm text-stone-500">What is the reading of the highlighted word?</p>
+
+      <p id="sentence" class="rounded-2xl bg-white p-6 text-center text-2xl leading-relaxed shadow-sm ring-1 ring-stone-200"></p>
+
+      <p id="kanji-progress" class="text-xs text-stone-400"></p>
+
+      <div id="options" class="grid w-full grid-cols-2 gap-3"></div>
+
+      <p id="feedback" class="h-7 text-center text-lg font-bold"></p>
+
+      <button
+        id="next"
+        class="press-pop hidden rounded-xl bg-sky-500 px-6 py-3 font-semibold text-white hover:bg-sky-600"
+      >
+        Next &rarr;
+      </button>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { buildReadingQuestion } from "../../lib/quiz";
+  import { getBestStreak, reportStreak } from "../../lib/stats";
+  import { getCustomKanjiEntries } from "../../lib/customKanji";
+  import { ALL_KANJI } from "../../data/allKanji";
+  import { playCorrect, playWrong } from "../../lib/sound";
+  import { getKanjiProgress, recordKanjiResult } from "../../lib/progress";
+
+  const GRADE_KEY = "custom";
+  const entries = getCustomKanjiEntries();
+
+  if (!entries.length) {
+    document.getElementById("empty-state")!.classList.remove("hidden");
+    document.getElementById("empty-state")!.classList.add("flex");
+  } else {
+    document.getElementById("game")!.classList.remove("hidden");
+    document.getElementById("game")!.classList.add("flex");
+
+    const CORRECT_MESSAGES = ["🎉 Great job!", "✨ Nice one!", "🌟 You got it!", "👏 Awesome!", "🥳 Yes!"];
+    const WRONG_MESSAGES = ["💪 Keep trying!", "🙈 Oops, try again!", "🌈 So close!", "🐣 Nice try!"];
+    const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
+
+    let streak = 0;
+    let best = getBestStreak(GRADE_KEY, "reading");
+    let answered = false;
+
+    const sentenceEl = document.getElementById("sentence")!;
+    const optionsEl = document.getElementById("options")!;
+    const nextBtn = document.getElementById("next")!;
+    const streakEl = document.getElementById("streak")!;
+    const bestEl = document.getElementById("best")!;
+    const feedbackEl = document.getElementById("feedback")!;
+    const kanjiProgressEl = document.getElementById("kanji-progress")!;
+
+    function updateStats() {
+      streakEl.textContent = String(streak);
+      bestEl.textContent = String(best);
+    }
+
+    function renderKanjiProgress(kanji: string, kanjiId: string) {
+      const p = getKanjiProgress(GRADE_KEY, kanjiId);
+      kanjiProgressEl.textContent = `${kanji} — Cleared: ${p.cleared} · Missed: ${p.missed}`;
+    }
+
+    function newQuestion() {
+      answered = false;
+      nextBtn.classList.add("hidden");
+      feedbackEl.textContent = "";
+      const q = buildReadingQuestion(entries, ALL_KANJI);
+      renderKanjiProgress(q.kanjiEntry.kanji, q.kanjiEntry.id);
+
+      sentenceEl.innerHTML = "";
+      sentenceEl.append(
+        document.createTextNode(q.sentenceHtml.before),
+        Object.assign(document.createElement("span"), {
+          className: "font-bold text-rose-500 underline decoration-2 underline-offset-4",
+          textContent: q.sentenceHtml.highlighted,
+        }),
+        document.createTextNode(q.sentenceHtml.after),
+      );
+
+      optionsEl.innerHTML = "";
+      for (const option of q.options) {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.className =
+          "press-pop rounded-xl bg-white px-4 py-4 text-lg font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-stone-50";
+        btn.addEventListener("click", () => {
+          if (answered) return;
+          answered = true;
+          const correct = option === q.correct;
+          const previousBest = best;
+          if (correct) {
+            streak += 1;
+            playCorrect();
+          } else {
+            streak = 0;
+            playWrong();
+          }
+          best = reportStreak(GRADE_KEY, "reading", streak);
+          updateStats();
+          recordKanjiResult(GRADE_KEY, q.kanjiEntry.id, correct);
+          renderKanjiProgress(q.kanjiEntry.kanji, q.kanjiEntry.id);
+
+          feedbackEl.textContent = correct ? pick(CORRECT_MESSAGES) : pick(WRONG_MESSAGES);
+          feedbackEl.className = `pop-in h-7 text-center text-lg font-bold ${correct ? "text-emerald-600" : "text-rose-500"}`;
+
+          if (correct && best > previousBest && best > 1) {
+            feedbackEl.textContent += " 🏆 New best streak!";
+            bestEl.classList.add("celebrate");
+            bestEl.addEventListener("animationend", () => bestEl.classList.remove("celebrate"), { once: true });
+          }
+
+          [...optionsEl.children].forEach((child) => {
+            const el = child as HTMLButtonElement;
+            if (el.textContent === q.correct) {
+              el.className =
+                "press-pop rounded-xl bg-emerald-500 px-4 py-4 text-lg font-medium text-white ring-1 ring-emerald-500";
+            } else if (el === btn) {
+              el.className =
+                "press-pop rounded-xl bg-rose-500 px-4 py-4 text-lg font-medium text-white ring-1 ring-rose-500";
+            } else {
+              el.className =
+                "press-pop rounded-xl bg-white px-4 py-4 text-lg font-medium text-stone-400 ring-1 ring-stone-200 opacity-60";
+            }
+          });
+
+          nextBtn.classList.remove("hidden");
+        });
+        optionsEl.appendChild(btn);
+      }
+    }
+
+    nextBtn.addEventListener("click", newQuestion);
+    updateStats();
+    newQuestion();
+  }
+</script>

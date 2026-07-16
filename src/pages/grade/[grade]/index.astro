@@ -1,0 +1,103 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Logo from "../../../components/Logo.astro";
+import { GRADES } from "../../../data/grades";
+import { withBase } from "../../../lib/paths";
+
+export function getStaticPaths() {
+  return GRADES.map((g) => ({ params: { grade: g.slug }, props: { gradeInfo: g } }));
+}
+
+const { gradeInfo } = Astro.props;
+---
+
+<Layout title={`${gradeInfo.label} — Kanji Friend`} grade={gradeInfo.slug}>
+  <main class="mx-auto flex min-h-screen max-w-4xl flex-col gap-10 px-4 py-12">
+    <div class="flex items-center justify-between">
+      <Logo size="sm" href={withBase("/")} />
+      <h1 class="text-2xl font-bold text-stone-800">{gradeInfo.label}</h1>
+      <span class="w-9"></span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2">
+      <section class="flex flex-col gap-4 rounded-2xl bg-white/70 p-6 shadow-sm ring-1 ring-stone-200">
+        <h2 class="text-xl font-semibold text-stone-800">Study</h2>
+        <a
+          href={withBase(`/grade/${gradeInfo.slug}/flashcards`)}
+          class="option-link press-pop bg-sky-500 hover:bg-sky-600"
+        >
+          🃏 Flash Cards
+          <span class="block text-sm font-normal opacity-90">Flip cards: kanji &harr; reading</span>
+        </a>
+        <a
+          href={withBase(`/grade/${gradeInfo.slug}/reading-select`)}
+          class="option-link press-pop bg-emerald-500 hover:bg-emerald-600"
+        >
+          📖 Reading Select
+          <span class="block text-sm font-normal opacity-90">Pick the correct reading in a sentence</span>
+        </a>
+        <a
+          href={withBase(`/grade/${gradeInfo.slug}/kanji-select`)}
+          class="option-link press-pop bg-amber-500 hover:bg-amber-600"
+        >
+          🧩 Kanji Select
+          <span class="block text-sm font-normal opacity-90">Pick the correct kanji for the blank</span>
+        </a>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-2xl bg-white/70 p-6 shadow-sm ring-1 ring-stone-200">
+        <h2 class="text-xl font-semibold text-stone-800">Practice</h2>
+        <a
+          href={withBase(`/grade/${gradeInfo.slug}/writing`)}
+          class="option-link press-pop bg-rose-500 hover:bg-rose-600"
+        >
+          ✏️ Writing
+          <span class="block text-sm font-normal opacity-90">Draw the kanji with your finger or mouse</span>
+        </a>
+      </section>
+    </div>
+
+    <section class="rounded-2xl bg-white/70 p-6 shadow-sm ring-1 ring-stone-200">
+      <h2 class="mb-4 text-xl font-semibold text-stone-800">🏆 Best Streaks</h2>
+      <dl id="stats-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-xl bg-stone-50 p-4 text-center ring-1 ring-stone-200">
+          <dt class="text-sm text-stone-500">Reading Select</dt>
+          <dd data-stat="reading" class="mt-1 text-3xl font-bold text-emerald-600">0</dd>
+        </div>
+        <div class="rounded-xl bg-stone-50 p-4 text-center ring-1 ring-stone-200">
+          <dt class="text-sm text-stone-500">Kanji Select</dt>
+          <dd data-stat="kanjiSelect" class="mt-1 text-3xl font-bold text-amber-600">0</dd>
+        </div>
+        <div class="rounded-xl bg-stone-50 p-4 text-center ring-1 ring-stone-200">
+          <dt class="text-sm text-stone-500">Writing</dt>
+          <dd data-stat="writing" class="mt-1 text-3xl font-bold text-rose-600">0</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .option-link {
+    display: block;
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: white;
+    transition: transform 0.15s ease;
+  }
+  .option-link:hover {
+    transform: translateY(-2px);
+  }
+</style>
+
+<script>
+  import { getBestStreaks } from "../../../lib/stats";
+
+  const grade = document.body.dataset.grade!;
+  const streaks = getBestStreaks(grade);
+  document.querySelectorAll<HTMLElement>("[data-stat]").forEach((el) => {
+    const key = el.dataset.stat as keyof typeof streaks;
+    el.textContent = String(streaks[key] ?? 0);
+  });
+</script>
