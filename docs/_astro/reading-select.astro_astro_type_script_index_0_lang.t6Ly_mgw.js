@@ -1,4 +1,4 @@
-import { r as buildReadingQuestion, t as getGrade } from "./grades.CEyzvLRe.js";
+import { a as buildReadingQuestion, n as getGrade } from "./grades.DotZIZBm.js";
 import { r as reportStreak, t as getBestStreak } from "./stats.CMhdnInj.js";
 import { i as playWrong, n as recordKanjiResult, r as playCorrect, t as getKanjiProgress } from "./progress.MYns6enz.js";
 //#region src/pages/grade/[grade]/reading-select.astro?astro&type=script&index=0&lang.ts

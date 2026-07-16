@@ -152,12 +152,16 @@ function sampleDistinct(pool, exclude, count, key) {
 		return true;
 	}).slice(0, count);
 }
-/** Build a "select the correct reading of the highlighted word" question. */
-function buildReadingQuestion(kanjiList) {
-	const targets = allTargets(kanjiList);
-	const target = pickRandom(targets);
+/**
+* Build a "select the correct reading of the highlighted word" question.
+* Wrong answers are sampled from `distractorPool` (defaulting to `kanjiList`
+* itself) so a short custom kanji list can still borrow plausible distractors
+* from a larger pool instead of producing a quiz with too few options.
+*/
+function buildReadingQuestion(kanjiList, distractorPool = kanjiList) {
+	const target = pickRandom(allTargets(kanjiList));
 	const kanjiEntry = kanjiList.find((k) => k.id === target.kanjiId);
-	const distractors = sampleDistinct(targets, target, 3, (t) => t.reading).map((t) => t.reading);
+	const distractors = sampleDistinct(allTargets(distractorPool), target, 3, (t) => t.reading).map((t) => t.reading);
 	const options = shuffle([target.reading, ...distractors]);
 	return {
 		kanjiEntry,
@@ -171,12 +175,16 @@ function buildReadingQuestion(kanjiList) {
 		correct: target.reading
 	};
 }
-/** Build a "select the correct kanji word for the hiragana blank" question. */
-function buildKanjiQuestion(kanjiList) {
-	const targets = allTargets(kanjiList);
-	const target = pickRandom(targets);
+/**
+* Build a "select the correct kanji word for the hiragana blank" question.
+* Wrong answers are sampled from `distractorPool` (defaulting to `kanjiList`
+* itself) so a short custom kanji list can still borrow plausible distractors
+* from a larger pool instead of producing a quiz with too few options.
+*/
+function buildKanjiQuestion(kanjiList, distractorPool = kanjiList) {
+	const target = pickRandom(allTargets(kanjiList));
 	const kanjiEntry = kanjiList.find((k) => k.id === target.kanjiId);
-	const distractors = sampleDistinct(targets, target, 3, (t) => t.word).map((t) => t.word);
+	const distractors = sampleDistinct(allTargets(distractorPool), target, 3, (t) => t.word).map((t) => t.word);
 	const options = shuffle([target.word, ...distractors]);
 	return {
 		kanjiEntry,
@@ -11734,4 +11742,4 @@ function getGrade(slug) {
 	return GRADES.find((g) => g.slug === slug);
 }
 //#endregion
-export { shuffle as a, randomKanji as i, buildKanjiQuestion as n, buildReadingQuestion as r, getGrade as t };
+export { buildReadingQuestion as a, buildKanjiQuestion as i, getGrade as n, randomKanji as o, KANJI_CHAR as r, shuffle as s, GRADES as t };

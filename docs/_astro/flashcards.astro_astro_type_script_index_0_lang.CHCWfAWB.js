@@ -1,4 +1,4 @@
-import { a as shuffle, t as getGrade } from "./grades.CEyzvLRe.js";
+import { n as getGrade, s as shuffle } from "./grades.DotZIZBm.js";
 //#region src/pages/grade/[grade]/flashcards.astro?astro&type=script&index=0&lang.ts
 var deck = shuffle(getGrade(document.body.dataset.grade).kanji);
 var index = 0;
